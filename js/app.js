@@ -21,8 +21,6 @@
   const audio = $("soundtrack");
   const headerMusicBtn = $("header-music-btn");
   const headerMusicLabel = $("header-music-label");
-  const introAudioBtn = $("intro-audio-btn");
-  const introAudioLabel = $("intro-audio-label");
   const playerToggleBtn = $("player-toggle-btn");
   const playerMuteBtn = $("player-mute-btn");
   const audioSeek = $("audio-seek");
@@ -44,10 +42,6 @@
     headerMusicBtn.setAttribute("aria-pressed", String(playing));
     headerMusicBtn.setAttribute("aria-label", playing ? "Pause Movie Star soundtrack" : "Play Movie Star soundtrack");
     headerMusicLabel.textContent = playing ? "Pause song" : "Play song";
-
-    introAudioBtn.setAttribute("aria-pressed", String(playing));
-    introAudioBtn.setAttribute("aria-label", playing ? "Pause soundtrack" : "Play soundtrack");
-    introAudioLabel.textContent = playing ? "Pause music" : "Play music";
 
     playerToggleBtn.setAttribute("aria-pressed", String(playing));
     playerToggleBtn.setAttribute("aria-label", playing ? "Pause Movie Star" : "Play Movie Star");
@@ -105,7 +99,6 @@
   });
 
   headerMusicBtn.addEventListener("click", toggleMusic);
-  introAudioBtn.addEventListener("click", toggleMusic);
   playerToggleBtn.addEventListener("click", toggleMusic);
   playerMuteBtn.addEventListener("click", () => {
     audio.muted = !audio.muted;
@@ -119,11 +112,6 @@
   const introOverlay = $("intro-overlay");
   const introCover = $("intro-cover");
   const introCoverImg = $("intro-cover-img");
-  const introHud = $("intro-hud");
-  const introPauseBtn = $("intro-pause-btn");
-  const introReplayBtn = $("intro-replay-btn");
-  const introProgressBar = $("intro-progress-bar");
-  const skipIntroBtn = $("skip-intro-btn");
   const replayIntroBtn = $("replay-intro-btn");
   const footerReplayBtn = $("footer-replay-btn");
   const svg = $("garden-svg");
@@ -149,8 +137,6 @@
   let rafId = null;
   let elapsed = 0;
   let lastStamp = null;
-  let paused = false;
-  let introFinished = false;
 
   // Populate stars across extended sky
   for (let i = 0; i < 120; i += 1) {
@@ -362,7 +348,6 @@
 
     // 21.5s: Happy New Year 2027 title fades in
     titleGroup.setAttribute("opacity", clamp((t - 21.5) / 2));
-    introProgressBar.style.width = `${clamp(t / DURATION) * 100}%`;
   };
 
   const stopRaf = () => {
@@ -375,7 +360,6 @@
 
   const closeIntro = () => {
     stopRaf();
-    introFinished = true;
     introOverlay.classList.add("is-hidden");
     document.body.classList.remove("intro-active");
     introOverlay.setAttribute("aria-hidden", "true");
@@ -383,10 +367,6 @@
   };
 
   const tick = (now) => {
-    if (paused) {
-      rafId = null;
-      return;
-    }
     if (lastStamp === null) lastStamp = now;
     elapsed = Math.min(elapsed + (now - lastStamp) / 1000, DURATION);
     lastStamp = now;
@@ -396,23 +376,13 @@
       rafId = requestAnimationFrame(tick);
     } else {
       rafId = null;
-      introFinished = true;
-      introPauseBtn.hidden = true;
-      introReplayBtn.hidden = false;
-      window.dispatchEvent(new Event("introfinished"));
+      // Hold briefly on the final title, then dissolve seamlessly into the main page
+      window.setTimeout(closeIntro, 1200);
     }
   };
 
   const startGardenAnimation = () => {
     elapsed = 0;
-    paused = false;
-    introFinished = false;
-    introPauseBtn.hidden = false;
-    introPauseBtn.setAttribute("aria-pressed", "false");
-    introPauseBtn.textContent = "Pause";
-    introReplayBtn.hidden = true;
-    introHud.hidden = false;
-    introProgressBar.style.width = "0%";
     renderFrame(0);
     stopRaf();
     rafId = requestAnimationFrame(tick);
@@ -428,29 +398,19 @@
     }
   };
 
-  // Start the opening garden animation immediately on load
+  // Start the seamless opening garden animation & soundtrack immediately on load
   document.body.classList.add("intro-active");
   startGardenAnimation();
   startMusic();
 
-  // If browser blocked autoplay, first tap on the intro stage starts Movie Star.mp3
-  introOverlay.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button")) return;
+  // If the browser blocks unmuted autoplay, unlock Movie Star.mp3 on the first interaction anywhere
+  const unlockAudio = () => {
     if (audio.paused) startMusic();
-  });
-
-  skipIntroBtn.addEventListener("click", () => closeIntro());
-  introReplayBtn.addEventListener("click", replayGarden);
-
-  introPauseBtn.addEventListener("click", () => {
-    paused = !paused;
-    introPauseBtn.setAttribute("aria-pressed", String(paused));
-    introPauseBtn.textContent = paused ? "Resume" : "Pause";
-    if (!paused && !introFinished) {
-      lastStamp = null;
-      rafId = requestAnimationFrame(tick);
-    }
-  });
+    window.removeEventListener("pointerdown", unlockAudio);
+    window.removeEventListener("keydown", unlockAudio);
+  };
+  window.addEventListener("pointerdown", unlockAudio, { once: true });
+  window.addEventListener("keydown", unlockAudio, { once: true });
 
   replayIntroBtn.addEventListener("click", replayGarden);
   footerReplayBtn.addEventListener("click", replayGarden);
