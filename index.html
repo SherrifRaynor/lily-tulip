@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="A New Year 2027 tulip and lily keepsake garden with our soundtrack and space for our memories.">
+  <meta name="description" content="A New Year 2027 tulip and lily keepsake garden and photo gallery.">
   <meta name="theme-color" content="#0d1233">
   <title>Our New Year 2027: Tulip &amp; Lily Garden</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,13 +16,13 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- Soundtrack audio element (local relative path for GitHub Pages) -->
+  <!-- Continuous background soundtrack (no pause/stop UI) -->
   <audio id="soundtrack" src="Movie%20Star.mp3" autoplay preload="auto" loop></audio>
 
-  <!-- Opening Garden Sequence: full-viewport 9:16 friendly intro stage -->
+  <!-- Seamless opening garden sequence (crossfades into page during final 5s) -->
   <section id="intro-overlay" class="intro-overlay" aria-label="Opening garden animation">
     <div id="intro-stage" class="intro-stage">
-      <!-- Opening lily & tulip dissolve layer (mirrors #opening in opening_garden.html) -->
+      <!-- Opening lily & tulip dissolve layer -->
       <div id="intro-cover" class="intro-cover" aria-hidden="true">
         <img
           id="intro-cover-img"
@@ -60,12 +60,10 @@
           </g>
         </defs>
 
-        <!-- Extended sky for tall 9:16 portrait viewports -->
         <rect x="-250" y="-420" width="2100" height="1600" fill="url(#sky)"/>
         <g id="stars" fill="#fff"></g>
         <g id="fireworks" stroke-width="5" stroke-linecap="round"></g>
 
-        <!-- Ground and paved walkway extended downward for portrait screens -->
         <path d="M-250 360C350 350 600 390 850 295S1100 130 1200 110L1850 80V1260H-250Z" fill="#2d5a4c"/>
         <path d="M-250 410C250 385 450 420 600 398S950 280 1140 100L1280 75C1150 300 800 500 600 505S150 505 -250 535Z" fill="#a9a0b5"/>
         <path d="M-250 467C200 445 480 475 650 445S1050 270 1210 88" fill="none" stroke="#877e96" stroke-width="4" stroke-dasharray="30 18"/>
@@ -122,7 +120,7 @@
 
         <g id="flowers"></g>
 
-        <!-- Chat bubbles (repositioned cleanly in portrait by JS) -->
+        <!-- Chat bubbles -->
         <g id="b1" opacity="0">
           <path d="M220 60H560Q590 60 590 90V130Q590 160 560 160H540L545 195L500 160H220Q190 160 190 130V90Q190 60 220 60" fill="#fff"/>
           <text id="t1" x="225" y="124" font-size="44" fill="#26204a"></text>
@@ -139,7 +137,6 @@
           <text id="intro-title-sub" x="800" y="765" font-size="48" stroke="#26204a" stroke-width="10" paint-order="stroke">Here's to our year together</text>
         </g>
       </svg>
-
     </div>
   </section>
 
@@ -149,15 +146,8 @@
       <div class="container header-inner">
         <a href="#top" class="wordmark">Tulip &amp; Lily</a>
         <nav aria-label="Page sections" class="site-nav">
-          <a href="#soundtrack-section">Soundtrack</a>
-          <a href="#snippets">Snippets</a>
+          <a href="#gallery">Gallery</a>
         </nav>
-        <button type="button" id="header-music-btn" class="header-music-btn" aria-pressed="false" aria-label="Play Movie Star soundtrack">
-          <span class="sound-bars" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </span>
-          <span id="header-music-label">Play song</span>
-        </button>
       </div>
     </header>
 
@@ -169,10 +159,10 @@
             <p class="hero-date">January 1, 2027</p>
             <h1 class="hero-title">Happy New Year, my favorite garden.</h1>
             <p class="hero-lead">
-              I built this little corner of the internet for us, wrapped in tulips, lilies, and a song that feels like our nights together. Our relationship snippets will live right below as we fill them in.
+              I built this little corner of the internet for us, wrapped in tulips, lilies, and our moments together. Scroll down to browse every photo and video.
             </p>
             <div class="hero-actions">
-              <a href="#snippets" class="btn-primary">See our snippet space</a>
+              <a href="#gallery" class="btn-primary">Scroll to gallery</a>
               <button type="button" id="replay-intro-btn" class="btn-secondary">Replay opening garden</button>
             </div>
           </div>
@@ -192,53 +182,15 @@
         </div>
       </section>
 
-      <!-- Soundtrack Player Strip -->
-      <section id="soundtrack-section" class="soundtrack-section" aria-labelledby="soundtrack-heading">
-        <div class="container">
-          <div class="player-shell">
-            <div class="player-meta">
-              <svg class="botanical-mark" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-                <path d="M24 42V22" stroke="#2d5a4c" stroke-width="2.5" stroke-linecap="round"/>
-                <path d="M24 34C18 32 14 27 14 20C19 21 22 26 24 34Z" fill="#63a36b"/>
-                <path d="M16 12L20 18L24 10L28 18L32 12C34 22 29 27 24 27C19 27 14 22 16 12Z" fill="#b53c51"/>
-              </svg>
-              <div class="player-title-wrap">
-                <h2 id="soundtrack-heading" class="player-title">Movie Star</h2>
-                <p id="audio-status" class="player-status" role="status" aria-live="polite">Ready to play</p>
-              </div>
-            </div>
-
-            <div class="player-controls">
-              <button type="button" id="player-toggle-btn" class="player-toggle" aria-pressed="false" aria-label="Play Movie Star">
-                Play
-              </button>
-              <div class="player-scrubber">
-                <label for="audio-seek" class="sr-only">Seek track position</label>
-                <input id="audio-seek" type="range" min="0" max="100" value="0" step="0.1" disabled>
-                <div class="player-times">
-                  <span id="audio-current">0:00</span>
-                  <span id="audio-duration">--:--</span>
-                </div>
-              </div>
-              <button type="button" id="player-mute-btn" class="player-mute" aria-pressed="false" aria-label="Mute soundtrack">
-                Mute
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Relationship Snippets Section -->
-      <section id="snippets" class="snippets-section" aria-labelledby="snippets-heading">
+      <!-- Photo & Video Gallery -->
+      <section id="gallery" class="gallery-section" aria-labelledby="gallery-heading">
         <div class="container">
           <div class="section-head">
-            <h2 id="snippets-heading" class="section-title">Our snippets</h2>
-            <p class="section-desc">
-              This shelf is reserved for our photos, dates, and small notes. Add entries inside <code>js/snippets.js</code> whenever you are ready.
-            </p>
+            <h2 id="gallery-heading" class="section-title">Our gallery</h2>
+            <p id="gallery-count" class="section-desc">Tap any photo or video to view it full screen.</p>
           </div>
 
-          <div id="snippets-container" class="snippets-list" aria-live="polite"></div>
+          <div id="gallery-grid" class="gallery-masonry"></div>
         </div>
       </section>
 
@@ -246,10 +198,8 @@
       <section class="closing-section" aria-label="Tulip and lily note">
         <div class="container closing-inner">
           <svg class="closing-floral" viewBox="0 0 120 72" width="120" height="72" aria-hidden="true">
-            <!-- Stem & tulip -->
             <path d="M40 66V30M40 50C31 48 26 42 26 35C32 37 37 42 40 50Z" stroke="#2d5a4c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
             <path d="M31 18L36 25L40 15L44 25L49 18C52 30 46 35 40 35C34 35 28 30 31 18Z" fill="#b53c51"/>
-            <!-- Stem & lily -->
             <path d="M80 66V30M80 48C89 45 94 39 95 32C88 34 83 40 80 48Z" stroke="#2d5a4c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
             <g transform="translate(80 26)">
               <ellipse cy="-9" rx="4.5" ry="10" fill="#fbf5ee" stroke="#5e3e46" stroke-width="1.2"/>
@@ -276,25 +226,18 @@
     </footer>
   </div>
 
-  <!-- Native accessible dialog for placeholder snippet slots -->
-  <dialog id="snippet-guide-dialog" class="guide-dialog" aria-labelledby="guide-dialog-title">
-    <div class="guide-dialog-inner">
-      <div class="guide-dialog-head">
-        <h2 id="guide-dialog-title" class="guide-dialog-title">Add your first snippet</h2>
-        <button type="button" id="guide-close-btn" class="dialog-close-btn" aria-label="Close guide">Close</button>
+  <!-- Fullscreen Lightbox Dialog for Gallery Photos & Videos -->
+  <dialog id="lightbox-dialog" class="lightbox-dialog" aria-label="Gallery viewer">
+    <div class="lightbox-shell">
+      <div class="lightbox-top">
+        <span id="lightbox-counter" class="lightbox-counter">1 / 1</span>
+        <button type="button" id="lightbox-close-btn" class="lightbox-btn" aria-label="Close gallery viewer">Close</button>
       </div>
-      <p class="guide-dialog-body">
-        Open <code>js/snippets.js</code> in this project folder and add an item to the <code>window.SNIPPETS</code> list. Put any photo inside the <code>assets/</code> folder and link it with a relative path so it works on GitHub Pages.
-      </p>
-      <pre class="guide-code"><code>{
-  date: "Your date here",
-  title: "A moment title",
-  story: "Write a short memory here.",
-  photo: "assets/your-photo.jpg",
-  alt: "Describe the photo",
-  flower: "tulip" // or "lily"
-}</code></pre>
-      <button type="button" id="guide-done-btn" class="btn-primary dialog-done-btn">Got it</button>
+      <div id="lightbox-stage" class="lightbox-stage"></div>
+      <div class="lightbox-bottom">
+        <button type="button" id="lightbox-prev-btn" class="lightbox-btn" aria-label="Previous item">Previous</button>
+        <button type="button" id="lightbox-next-btn" class="lightbox-btn" aria-label="Next item">Next</button>
+      </div>
     </div>
   </dialog>
 </body>

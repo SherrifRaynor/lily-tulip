@@ -15,102 +15,49 @@
   const clamp = (v) => Math.max(0, Math.min(1, v));
 
   /* =========================================================
-     1. Soundtrack Audio Controller (Movie Star.mp3)
+     1. Continuous Background Soundtrack (Movie Star.mp3)
+     No pause/stop/mute UI exposed anywhere on the site.
      ========================================================= */
 
   const audio = $("soundtrack");
-  const headerMusicBtn = $("header-music-btn");
-  const headerMusicLabel = $("header-music-label");
-  const playerToggleBtn = $("player-toggle-btn");
-  const playerMuteBtn = $("player-mute-btn");
-  const audioSeek = $("audio-seek");
-  const audioCurrent = $("audio-current");
-  const audioDuration = $("audio-duration");
-  const audioStatus = $("audio-status");
-
-  const formatTime = (sec) => {
-    if (!Number.isFinite(sec) || sec < 0) return "--:--";
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m}:${String(s).padStart(2, "0")}`;
-  };
-
-  const syncAudioUI = () => {
-    const playing = !audio.paused && !audio.ended;
-    const muted = audio.muted;
-
-    headerMusicBtn.setAttribute("aria-pressed", String(playing));
-    headerMusicBtn.setAttribute("aria-label", playing ? "Pause Movie Star soundtrack" : "Play Movie Star soundtrack");
-    headerMusicLabel.textContent = playing ? "Pause song" : "Play song";
-
-    playerToggleBtn.setAttribute("aria-pressed", String(playing));
-    playerToggleBtn.setAttribute("aria-label", playing ? "Pause Movie Star" : "Play Movie Star");
-    playerToggleBtn.textContent = playing ? "Pause" : "Play";
-
-    playerMuteBtn.setAttribute("aria-pressed", String(muted));
-    playerMuteBtn.setAttribute("aria-label", muted ? "Unmute soundtrack" : "Mute soundtrack");
-    playerMuteBtn.textContent = muted ? "Unmute" : "Mute";
-  };
 
   const startMusic = async () => {
     try {
       audio.volume = 0.85;
       audio.muted = false;
       await audio.play();
-      audioStatus.textContent = "Playing soundtrack";
-      return true;
     } catch {
-      audioStatus.textContent = "Tap Play to start the song";
-      return false;
-    } finally {
-      syncAudioUI();
+      // Browser autoplay policy blocked unmuted playback before first interaction.
+      // Silent listeners below unlock playback on the first tap, scroll, or key press.
     }
   };
 
-  const toggleMusic = async () => {
-    if (audio.paused) {
-      await startMusic();
-    } else {
-      audio.pause();
-      audioStatus.textContent = "Paused";
-      syncAudioUI();
-    }
+  // Start immediately on load, and retry as soon as media buffers / window loads
+  startMusic();
+  audio.addEventListener("canplay", () => {
+    if (audio.paused) startMusic();
+  }, { once: true });
+  window.addEventListener("load", () => {
+    if (audio.paused) startMusic();
+  }, { once: true });
+
+  // First gesture fallback
+  const unlockAudio = () => {
+    if (audio.paused) startMusic();
   };
-
-  audio.addEventListener("loadedmetadata", () => {
-    audioDuration.textContent = formatTime(audio.duration);
-    audioSeek.disabled = false;
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach((evt) => {
+    window.addEventListener(evt, unlockAudio, { once: true, passive: true });
   });
 
-  audio.addEventListener("timeupdate", () => {
-    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-    audioCurrent.textContent = formatTime(audio.currentTime);
-    audioSeek.value = String((audio.currentTime / audio.duration) * 100);
-  });
-
-  audio.addEventListener("play", syncAudioUI);
-  audio.addEventListener("pause", syncAudioUI);
-  audio.addEventListener("error", () => {
-    audioStatus.textContent = "Could not load Movie Star.mp3";
-    playerToggleBtn.disabled = true;
-    headerMusicBtn.disabled = true;
-    audioSeek.disabled = true;
-  });
-
-  audioSeek.addEventListener("input", () => {
-    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-    audio.currentTime = (Number(audioSeek.value) / 100) * audio.duration;
-  });
-
-  headerMusicBtn.addEventListener("click", toggleMusic);
-  playerToggleBtn.addEventListener("click", toggleMusic);
-  playerMuteBtn.addEventListener("click", () => {
-    audio.muted = !audio.muted;
-    syncAudioUI();
+  // If audio ever pauses unexpectedly while visible, keep it flowing
+  audio.addEventListener("ended", () => {
+    audio.currentTime = 0;
+    startMusic();
   });
 
   /* =========================================================
      2. Responsive Opening Garden SVG (9:16 portrait + 16:9)
+     Crossfades directly into the actual page during final 5s
      ========================================================= */
 
   const introOverlay = $("intro-overlay");
@@ -136,15 +83,14 @@
   const lampLeft = $("lamp-left");
   const lampRight = $("lamp-right");
 
-  const DURATION = 28; // seconds (includes opening flower dissolve just like opening_garden.html)
-  const REVEAL_START = DURATION - 5; // begin crossfading to the actual page 5s before the end
+  const DURATION = 28;
+  const REVEAL_START = DURATION - 5; // 23s -> 28s crossfade into the actual page
   let isPortrait = window.innerHeight > window.innerWidth;
   let rafId = null;
   let elapsed = 0;
   let lastStamp = null;
   let revealStarted = false;
 
-  // Populate stars across extended sky
   for (let i = 0; i < 120; i += 1) {
     addSvg(starsLayer, "circle", {
       cx: rnd(-180, 1780),
@@ -154,7 +100,6 @@
     });
   }
 
-  // Place tulips & lilies below the walkway, extended for portrait screens
   const edge = [
     [-250, 535],
     [0, 525],
@@ -304,13 +249,11 @@
   window.addEventListener("resize", applyLayout);
 
   const renderFrame = (t) => {
-    // 0-1.5s: lily & tulip opening image fades in. 3.0-4.5s: dissolves into garden scene
     introCoverImg.style.opacity = String(clamp(t / 1.5));
     const coverOpacity = 1 - clamp((t - 3.0) / 1.5);
     introCover.style.opacity = String(coverOpacity);
     introCover.style.visibility = coverOpacity <= 0 ? "hidden" : "visible";
 
-    // 5.5s: boy speaks. 11.2s: girl replies. Both bubbles leave at 18s
     [
       [b1, t1, 5.5, "I think I like you"],
       [b2, t2, 11.2, "I like you too"]
@@ -323,20 +266,17 @@
           : msg.slice(0, Math.floor((t - start - 1.5) * 12));
     });
 
-    // 18s: couple leans closer and heart appears
     const lean = clamp((t - 18) / 2);
     boy.setAttribute("transform", `rotate(${lean * 5} 545 375)`);
     girl.setAttribute("transform", `rotate(${-lean * 5} 655 375)`);
     heart.setAttribute("opacity", lean);
     heart.setAttribute("y", 190 - lean * 32 + Math.sin(t * 3) * 6);
 
-    // Flowers sway gently
     flowers.forEach((f) => {
       const angle = Math.sin(t * 1.4 + f.x / 90) * 3.5;
       f.g.setAttribute("transform", `translate(${f.x} ${f.y}) rotate(${angle}) scale(${f.s})`);
     });
 
-    // Fireworks repeat every 3.5s
     bursts.forEach((b) => {
       const p = t < b.start ? 0 : ((t - b.start) % 3.5) / 1.5;
       const r = (isPortrait ? 95 : 130) * Math.sqrt(p);
@@ -352,10 +292,8 @@
       });
     });
 
-    // 21.5s: Happy New Year 2027 title fades in
     titleGroup.setAttribute("opacity", clamp((t - 21.5) / 2));
 
-    // Final 5 seconds (23s -> 28s): crossfade garden out and lift the actual page in
     if (t >= REVEAL_START) {
       if (!revealStarted) {
         revealStarted = true;
@@ -363,7 +301,6 @@
         document.body.classList.remove("intro-active");
       }
       const p = clamp((t - REVEAL_START) / 5);
-      // Smooth ease-in-out fade so the title holds briefly before melting into the page
       const eased = p * p * (3 - 2 * p);
       introOverlay.style.opacity = String(1 - eased);
     } else {
@@ -414,172 +351,175 @@
   };
 
   const replayGarden = () => {
+    window.scrollTo({ top: 0, behavior: "instant" });
     introOverlay.removeAttribute("aria-hidden");
     introOverlay.classList.remove("is-hidden");
     document.body.classList.add("intro-active");
     startGardenAnimation();
-    if (audio.paused) {
-      startMusic();
-    }
+    if (audio.paused) startMusic();
   };
 
-  // Start the seamless opening garden animation & soundtrack immediately on load
   document.body.classList.add("intro-active");
   startGardenAnimation();
-  startMusic();
-
-  // Retry autoplay once media is buffered / page finishes loading
-  audio.addEventListener("canplay", () => {
-    if (audio.paused) startMusic();
-  }, { once: true });
-  window.addEventListener("load", () => {
-    if (audio.paused) startMusic();
-  }, { once: true });
-
-  // Fallback for browsers that enforce gesture-gated audio autoplay
-  const unlockAudio = () => {
-    if (audio.paused) startMusic();
-  };
-  ["pointerdown", "touchstart", "keydown", "scroll"].forEach((evt) => {
-    window.addEventListener(evt, unlockAudio, { once: true, passive: true });
-  });
 
   replayIntroBtn.addEventListener("click", replayGarden);
   footerReplayBtn.addEventListener("click", replayGarden);
 
   /* =========================================================
-     3. Relationship Snippets Shelf & Accessible Guide Dialog
+     3. Photo & Video Gallery + Fullscreen Lightbox
      ========================================================= */
 
-  const snippetsContainer = $("snippets-container");
-  const guideDialog = $("snippet-guide-dialog");
-  const guideCloseBtn = $("guide-close-btn");
-  const guideDoneBtn = $("guide-done-btn");
+  const galleryGrid = $("gallery-grid");
+  const galleryCount = $("gallery-count");
+  const lightbox = $("lightbox-dialog");
+  const lightboxStage = $("lightbox-stage");
+  const lightboxCounter = $("lightbox-counter");
+  const lightboxCloseBtn = $("lightbox-close-btn");
+  const lightboxPrevBtn = $("lightbox-prev-btn");
+  const lightboxNextBtn = $("lightbox-next-btn");
+
+  const items = Array.isArray(window.GALLERY) ? window.GALLERY : [];
+  let activeIndex = 0;
   let lastTrigger = null;
 
-  const openGuide = (trigger) => {
-    lastTrigger = trigger;
-    if (typeof guideDialog.showModal === "function") {
-      guideDialog.showModal();
+  const photoTotal = items.filter((i) => i.type === "image").length;
+  const videoTotal = items.filter((i) => i.type === "video").length;
+  galleryCount.textContent = `${photoTotal} photos and ${videoTotal} videos. Tap any item to view it full screen.`;
+
+  const showLightboxItem = (index) => {
+    if (!items.length) return;
+    activeIndex = (index + items.length) % items.length;
+    const item = items[activeIndex];
+    lightboxStage.textContent = "";
+    lightboxCounter.textContent = `${activeIndex + 1} / ${items.length}`;
+
+    if (item.type === "video") {
+      const vid = document.createElement("video");
+      vid.src = encodeURI(item.src);
+      vid.autoplay = true;
+      vid.loop = true;
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.setAttribute("aria-label", item.alt || "Gallery video");
+      lightboxStage.appendChild(vid);
     } else {
-      guideDialog.setAttribute("open", "");
+      const img = document.createElement("img");
+      img.src = encodeURI(item.src);
+      img.alt = item.alt || "Gallery photo";
+      if (item.width && item.height) {
+        img.width = item.width;
+        img.height = item.height;
+      }
+      lightboxStage.appendChild(img);
     }
   };
 
-  const closeGuide = () => {
-    if (typeof guideDialog.close === "function") {
-      guideDialog.close();
+  const openLightbox = (index, trigger) => {
+    lastTrigger = trigger;
+    showLightboxItem(index);
+    if (typeof lightbox.showModal === "function") {
+      lightbox.showModal();
     } else {
-      guideDialog.removeAttribute("open");
+      lightbox.setAttribute("open", "");
+    }
+  };
+
+  const closeLightbox = () => {
+    lightboxStage.textContent = "";
+    if (typeof lightbox.close === "function") {
+      lightbox.close();
+    } else {
+      lightbox.removeAttribute("open");
     }
     if (lastTrigger) lastTrigger.focus();
   };
 
-  guideCloseBtn.addEventListener("click", closeGuide);
-  guideDoneBtn.addEventListener("click", closeGuide);
-  guideDialog.addEventListener("cancel", () => {
-    if (lastTrigger) {
-      requestAnimationFrame(() => lastTrigger.focus());
-    }
-  });
-  guideDialog.addEventListener("click", (e) => {
-    if (e.target === guideDialog) closeGuide();
+  lightboxCloseBtn.addEventListener("click", closeLightbox);
+  lightboxPrevBtn.addEventListener("click", () => showLightboxItem(activeIndex - 1));
+  lightboxNextBtn.addEventListener("click", () => showLightboxItem(activeIndex + 1));
+
+  lightbox.addEventListener("cancel", () => {
+    lightboxStage.textContent = "";
+    if (lastTrigger) requestAnimationFrame(() => lastTrigger.focus());
   });
 
-  const renderSnippets = () => {
-    const items = Array.isArray(window.SNIPPETS) ? window.SNIPPETS : [];
-    snippetsContainer.textContent = "";
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox || e.target === lightboxStage) {
+      closeLightbox();
+    }
+  });
 
-    if (items.length === 0) {
-      const slots = [
-        {
-          label: "Snippet 01",
-          title: "[Add your first memory]",
-          note: "Save a favorite photo, a date, and the story behind it."
-        },
-        {
-          label: "Snippet 02",
-          title: "[Add another moment]",
-          note: "A quiet dinner, a trip, or a message you want to keep."
-        },
-        {
-          label: "Snippet 03",
-          title: "[Add a note for 2027]",
-          note: "Something you are looking forward to sharing this year."
-        }
-      ];
+  lightbox.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") showLightboxItem(activeIndex - 1);
+    if (e.key === "ArrowRight") showLightboxItem(activeIndex + 1);
+  });
 
-      slots.forEach((slot) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "snippet-slot";
+  // Render all gallery items with intrinsic aspect ratios to prevent CLS
+  const renderedCards = items.map((item, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "gallery-item";
+    btn.setAttribute(
+      "aria-label",
+      `Open ${item.type === "video" ? "video" : "photo"} ${idx + 1} of ${items.length}`
+    );
 
-        const meta = document.createElement("span");
-        meta.className = "snippet-slot-meta";
-        meta.textContent = slot.label;
-
-        const title = document.createElement("span");
-        title.className = "snippet-slot-title";
-        title.textContent = slot.title;
-
-        const note = document.createElement("span");
-        note.className = "snippet-slot-note";
-        note.textContent = slot.note;
-
-        const action = document.createElement("span");
-        action.className = "snippet-slot-action";
-        action.textContent = "How to fill this slot";
-
-        btn.append(meta, title, note, action);
-        btn.addEventListener("click", () => openGuide(btn));
-        snippetsContainer.appendChild(btn);
-      });
-      return;
+    if (item.type === "video") {
+      const vid = document.createElement("video");
+      vid.className = "gallery-media";
+      vid.src = encodeURI(item.src);
+      vid.autoplay = true;
+      vid.loop = true;
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = "metadata";
+      if (item.width && item.height) {
+        vid.width = item.width;
+        vid.height = item.height;
+        vid.style.aspectRatio = `${item.width} / ${item.height}`;
+      }
+      const badge = document.createElement("span");
+      badge.className = "gallery-video-badge";
+      badge.textContent = "Video";
+      btn.append(vid, badge);
+    } else {
+      const img = document.createElement("img");
+      img.className = "gallery-media";
+      img.src = encodeURI(item.src);
+      img.alt = item.alt || `Gallery photo ${idx + 1}`;
+      img.loading = "lazy";
+      img.decoding = "async";
+      if (item.width && item.height) {
+        img.width = item.width;
+        img.height = item.height;
+        img.style.aspectRatio = `${item.width} / ${item.height}`;
+      }
+      btn.appendChild(img);
     }
 
-    items.forEach((item) => {
-      const article = document.createElement("article");
-      article.className = "snippet-card";
+    btn.addEventListener("click", () => openLightbox(idx, btn));
+    galleryGrid.appendChild(btn);
+    return btn;
+  });
 
-      if (item.photo) {
-        const media = document.createElement("div");
-        media.className = "snippet-card-media";
-        const img = document.createElement("img");
-        img.className = "snippet-card-img";
-        img.src = item.photo;
-        img.alt = item.alt || item.title || "Relationship memory photo";
-        img.width = 800;
-        img.height = 600;
-        img.loading = "lazy";
-        media.appendChild(img);
-        article.appendChild(media);
-      }
+  // Gentle scroll reveal while scrolling the gallery on mobile & desktop
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove("reveal-pending");
+            entry.target.classList.add("reveal-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px 80px 0px", threshold: 0.05 }
+    );
 
-      if (item.date) {
-        const date = document.createElement("p");
-        date.className = "snippet-card-date";
-        date.textContent = item.date;
-        article.appendChild(date);
-      }
-
-      if (item.title) {
-        const title = document.createElement("h3");
-        title.className = "snippet-card-title";
-        title.textContent = item.title;
-        article.appendChild(title);
-      }
-
-      if (item.story) {
-        const story = document.createElement("p");
-        story.className = "snippet-card-story";
-        story.textContent = item.story;
-        article.appendChild(story);
-      }
-
-      snippetsContainer.appendChild(article);
+    renderedCards.forEach((card) => {
+      card.classList.add("reveal-pending");
+      observer.observe(card);
     });
-  };
-
-  renderSnippets();
-  syncAudioUI();
+  }
 })();
