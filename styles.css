@@ -318,9 +318,19 @@ input:disabled {
    ========================================================= */
 
 body.intro-active .site-shell {
-  visibility: hidden;
-  height: 100dvh;
-  overflow: hidden;
+  visibility: visible;
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.site-shell {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 1.4s ease, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-overlay.is-crossfading {
+  pointer-events: none;
 }
 
 .site-header {

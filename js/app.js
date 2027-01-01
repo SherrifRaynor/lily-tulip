@@ -55,12 +55,16 @@
   const startMusic = async () => {
     try {
       audio.volume = 0.85;
+      audio.muted = false;
       await audio.play();
       audioStatus.textContent = "Playing soundtrack";
+      return true;
     } catch {
       audioStatus.textContent = "Tap Play to start the song";
+      return false;
+    } finally {
+      syncAudioUI();
     }
-    syncAudioUI();
   };
 
   const toggleMusic = async () => {
@@ -133,10 +137,12 @@
   const lampRight = $("lamp-right");
 
   const DURATION = 28; // seconds (includes opening flower dissolve just like opening_garden.html)
+  const REVEAL_START = DURATION - 5; // begin crossfading to the actual page 5s before the end
   let isPortrait = window.innerHeight > window.innerWidth;
   let rafId = null;
   let elapsed = 0;
   let lastStamp = null;
+  let revealStarted = false;
 
   // Populate stars across extended sky
   for (let i = 0; i < 120; i += 1) {
@@ -348,6 +354,21 @@
 
     // 21.5s: Happy New Year 2027 title fades in
     titleGroup.setAttribute("opacity", clamp((t - 21.5) / 2));
+
+    // Final 5 seconds (23s -> 28s): crossfade garden out and lift the actual page in
+    if (t >= REVEAL_START) {
+      if (!revealStarted) {
+        revealStarted = true;
+        introOverlay.classList.add("is-crossfading");
+        document.body.classList.remove("intro-active");
+      }
+      const p = clamp((t - REVEAL_START) / 5);
+      // Smooth ease-in-out fade so the title holds briefly before melting into the page
+      const eased = p * p * (3 - 2 * p);
+      introOverlay.style.opacity = String(1 - eased);
+    } else {
+      introOverlay.style.opacity = "1";
+    }
   };
 
   const stopRaf = () => {
@@ -360,7 +381,9 @@
 
   const closeIntro = () => {
     stopRaf();
+    introOverlay.style.opacity = "0";
     introOverlay.classList.add("is-hidden");
+    introOverlay.classList.remove("is-crossfading");
     document.body.classList.remove("intro-active");
     introOverlay.setAttribute("aria-hidden", "true");
     window.dispatchEvent(new Event("introfinished"));
@@ -376,13 +399,15 @@
       rafId = requestAnimationFrame(tick);
     } else {
       rafId = null;
-      // Hold briefly on the final title, then dissolve seamlessly into the main page
-      window.setTimeout(closeIntro, 1200);
+      closeIntro();
     }
   };
 
   const startGardenAnimation = () => {
     elapsed = 0;
+    revealStarted = false;
+    introOverlay.style.opacity = "1";
+    introOverlay.classList.remove("is-crossfading");
     renderFrame(0);
     stopRaf();
     rafId = requestAnimationFrame(tick);
@@ -403,14 +428,21 @@
   startGardenAnimation();
   startMusic();
 
-  // If the browser blocks unmuted autoplay, unlock Movie Star.mp3 on the first interaction anywhere
+  // Retry autoplay once media is buffered / page finishes loading
+  audio.addEventListener("canplay", () => {
+    if (audio.paused) startMusic();
+  }, { once: true });
+  window.addEventListener("load", () => {
+    if (audio.paused) startMusic();
+  }, { once: true });
+
+  // Fallback for browsers that enforce gesture-gated audio autoplay
   const unlockAudio = () => {
     if (audio.paused) startMusic();
-    window.removeEventListener("pointerdown", unlockAudio);
-    window.removeEventListener("keydown", unlockAudio);
   };
-  window.addEventListener("pointerdown", unlockAudio, { once: true });
-  window.addEventListener("keydown", unlockAudio, { once: true });
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach((evt) => {
+    window.addEventListener(evt, unlockAudio, { once: true, passive: true });
+  });
 
   replayIntroBtn.addEventListener("click", replayGarden);
   footerReplayBtn.addEventListener("click", replayGarden);
