@@ -19,125 +19,15 @@
   <!-- Continuous background soundtrack (no pause/stop UI) -->
   <audio id="soundtrack" src="Coming%20Up%20Roses.mp3" autoplay preload="auto" loop></audio>
 
-  <!-- Seamless opening garden sequence (crossfades into page during final 5s) -->
+  <!-- Seamless opening garden (loads opening_garden.html directly so edits reflect immediately) -->
   <section id="intro-overlay" class="intro-overlay" aria-label="Opening garden animation">
-    <div id="intro-stage" class="intro-stage">
-      <!-- Opening lily & tulip dissolve layer -->
-      <div id="intro-cover" class="intro-cover" aria-hidden="true">
-        <img
-          id="intro-cover-img"
-          src="assets/opening-flowers.jpg"
-          width="1344"
-          height="756"
-          alt="A soft-lit white lily and coral tulip resting together"
-          class="intro-cover-img"
-          fetchpriority="high"
-        >
-        <div class="intro-cover-scrim" aria-hidden="true"></div>
-      </div>
-
-      <!-- Adapted responsive SVG from opening_garden.html -->
-      <svg
-        id="garden-svg"
-        class="garden-svg"
-        viewBox="0 0 1600 900"
-        role="img"
-        aria-label="A couple on a garden bench surrounded by tulips and lilies on New Year's 2027 tell each other they like each other"
-      >
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0d1233"/>
-            <stop offset="65%" stop-color="#4a3572"/>
-          </linearGradient>
-          <radialGradient id="glow">
-            <stop offset="0%" stop-color="#ffe6a0" stop-opacity="0.8"/>
-            <stop offset="100%" stop-color="#ffe6a0" stop-opacity="0"/>
-          </radialGradient>
-          <g id="lamp">
-            <circle cy="-230" r="95" fill="url(#glow)"/>
-            <path d="M0 0V-215M-22 0H22" stroke="#171a30" stroke-width="12"/>
-            <path d="M-22-215L-28-255H28L22-215Z" fill="#ffe6a0" stroke="#171a30" stroke-width="6"/>
-          </g>
-        </defs>
-
-        <rect x="-250" y="-420" width="2100" height="1600" fill="url(#sky)"/>
-        <g id="stars" fill="#fff"></g>
-        <g id="fireworks" stroke-width="5" stroke-linecap="round"></g>
-
-        <path d="M-250 360C350 350 600 390 850 295S1100 130 1200 110L1850 80V1260H-250Z" fill="#2d5a4c"/>
-        <path d="M-250 410C250 385 450 420 600 398S950 280 1140 100L1280 75C1150 300 800 500 600 505S150 505 -250 535Z" fill="#a9a0b5"/>
-        <path d="M-250 467C200 445 480 475 650 445S1050 270 1210 88" fill="none" stroke="#877e96" stroke-width="4" stroke-dasharray="30 18"/>
-
-        <use id="lamp-left" href="#lamp" x="230" y="390"/>
-        <use id="lamp-right" href="#lamp" x="950" y="270"/>
-
-        <!-- Bench -->
-        <g stroke="#7a4a32" stroke-linecap="round">
-          <path d="M445 295H755M445 330H755" stroke-width="22"/>
-          <path d="M430 372H770" stroke-width="28"/>
-          <path d="M460 290V430M740 290V430" stroke-width="14"/>
-        </g>
-
-        <!-- Boy -->
-        <g id="boy">
-          <path d="M525 370L515 438M563 370L573 438" stroke="#1d1d22" stroke-width="29" stroke-linecap="round"/>
-          <path d="M515 422V438M573 422V438" stroke="#1d1d22" stroke-width="20"/>
-          <path d="M495 458Q495 440 512 438H530V458ZM558 438H576Q593 440 593 458H558Z" fill="#fff" stroke="#999" stroke-width="2"/>
-          <path d="M499 449H528M560 449H589" stroke="#1f2d5c" stroke-width="4"/>
-          <path d="M499 454H528M560 454H589" stroke="#c8333a" stroke-width="3"/>
-          <path d="M495 380Q488 268 545 266T595 380Z" fill="#f3e9d2"/>
-          <path d="M507 295Q480 345 520 368M583 295Q610 345 570 368" fill="none" stroke="#e8dcc0" stroke-width="27" stroke-linecap="round"/>
-          <path d="M527 271Q545 286 563 271" fill="none" stroke="#d6c8a8" stroke-width="5"/>
-          <circle cx="521" cy="369" r="10" fill="#f0c29c"/>
-          <circle cx="569" cy="369" r="10" fill="#f0c29c"/>
-          <path d="M503 356L519 347" stroke="#111" stroke-width="9"/>
-          <circle cx="545" cy="232" r="37" fill="#f0c29c"/>
-          <path d="M507 236Q494 185 535 188Q565 172 586 203Q592 218 583 236Q576 205 556 203Q535 220 507 236" fill="#231815"/>
-          <path d="M532 232h1M562 232h1M534 248q11 10 22 0" fill="none" stroke="#231815" stroke-width="5" stroke-linecap="round"/>
-        </g>
-
-        <!-- Girl -->
-        <g id="girl">
-          <path d="M615 230Q605 178 657 182T702 232Q722 270 706 318Q680 300 657 305Q630 300 607 318Q594 270 615 230" fill="#231815"/>
-          <path d="M636 425V448M678 425V448" stroke="#fff" stroke-width="16"/>
-          <path d="M620 462Q620 443 636 444T651 462ZM663 462Q665 443 678 444T694 462Z" fill="#151515"/>
-          <path d="M627 447H645M669 447H687" stroke="#151515" stroke-width="4"/>
-          <path d="M627 345H687L715 435Q657 448 599 435Z" fill="#fbfaf6" stroke="#cfcbc0" stroke-width="3"/>
-          <path d="M617 377Q657 388 697 377M608 406Q657 418 706 406" fill="none" stroke="#cfcbc0" stroke-width="3"/>
-          <path d="M630 270Q657 260 684 270L678 325L696 355Q657 368 618 355L636 325Z" fill="#a9bd8f"/>
-          <path d="M636 325H678" stroke="#8da374" stroke-width="5"/>
-          <path d="M622 300L640 350M692 300L674 350" stroke="#f5cba8" stroke-width="14" stroke-linecap="round"/>
-          <circle cx="624" cy="290" r="19" fill="#a9bd8f"/>
-          <circle cx="690" cy="290" r="19" fill="#a9bd8f"/>
-          <path d="M657 288L640 279V297ZM657 288L674 279V297ZM657 288L649 315M657 288L665 315" fill="#151515" stroke="#151515" stroke-width="3"/>
-          <circle cx="657" cy="232" r="35" fill="#f5cba8"/>
-          <path d="M622 232Q625 188 660 194Q690 196 693 232Q675 220 665 200Q650 222 622 232" fill="#231815"/>
-          <path d="M642 234h1M672 234h1M645 251q12 9 24 0" fill="none" stroke="#231815" stroke-width="5" stroke-linecap="round"/>
-          <path d="M655 233H659" stroke="#5a3b2a" stroke-width="3"/>
-          <circle cx="642" cy="233" r="13" fill="none" stroke="#5a3b2a" stroke-width="3"/>
-          <circle cx="672" cy="233" r="13" fill="none" stroke="#5a3b2a" stroke-width="3"/>
-        </g>
-
-        <g id="flowers"></g>
-
-        <!-- Chat bubbles -->
-        <g id="b1" opacity="0">
-          <path d="M220 60H560Q590 60 590 90V130Q590 160 560 160H540L545 195L500 160H220Q190 160 190 130V90Q190 60 220 60" fill="#fff"/>
-          <text id="t1" x="225" y="124" font-size="44" fill="#26204a"></text>
-        </g>
-        <g id="b2" opacity="0">
-          <path d="M660 60H960Q990 60 990 90V130Q990 160 960 160H700L657 195L665 160H660Q630 160 630 130V90Q630 60 660 60" fill="#ffd9e4"/>
-          <text id="t2" x="672" y="124" font-size="44" fill="#26204a"></text>
-        </g>
-
-        <text id="heart" x="601" y="190" font-size="70" text-anchor="middle" fill="#ff7b9c" opacity="0">&#9829;</text>
-
-        <g id="intro-title" text-anchor="middle" fill="#fff4d6" opacity="0">
-          <text id="intro-title-main" x="800" y="690" font-size="112" stroke="#26204a" stroke-width="14" paint-order="stroke">Happy New Year 2027</text>
-          <text id="intro-title-sub" x="800" y="765" font-size="48" stroke="#26204a" stroke-width="10" paint-order="stroke">Here's to our year together</text>
-        </g>
-      </svg>
-    </div>
+    <iframe
+      id="intro-frame"
+      class="intro-frame"
+      src="opening_garden.html"
+      title="Our New Year 2027 opening garden animation"
+      allow="autoplay"
+    ></iframe>
   </section>
 
   <!-- Main Keepsake Site -->
