@@ -1,7 +1,6 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const addSvg = (parent, tag, attrs) => {
     const el = document.createElementNS(SVG_NS, tag);
@@ -119,11 +118,11 @@
 
   const introOverlay = $("intro-overlay");
   const introCover = $("intro-cover");
+  const introCoverImg = $("intro-cover-img");
   const introHud = $("intro-hud");
   const introPauseBtn = $("intro-pause-btn");
+  const introReplayBtn = $("intro-replay-btn");
   const introProgressBar = $("intro-progress-bar");
-  const openGardenBtn = $("open-garden-btn");
-  const coverSkipBtn = $("cover-skip-btn");
   const skipIntroBtn = $("skip-intro-btn");
   const replayIntroBtn = $("replay-intro-btn");
   const footerReplayBtn = $("footer-replay-btn");
@@ -145,7 +144,7 @@
   const lampLeft = $("lamp-left");
   const lampRight = $("lamp-right");
 
-  const DURATION = 26; // seconds after cover opens
+  const DURATION = 28; // seconds (includes opening flower dissolve just like opening_garden.html)
   let isPortrait = window.innerHeight > window.innerWidth;
   let rafId = null;
   let elapsed = 0;
@@ -227,25 +226,25 @@
     });
 
   const landscapeBursts = [
-    [250, 170, 15.5],
-    [1350, 230, 16.3],
-    [800, 110, 17.2],
-    [450, 90, 18.4],
-    [1150, 140, 19.5],
-    [650, 200, 20.6],
-    [1450, 100, 21.8],
-    [200, 110, 22.8]
+    [250, 170, 19.5],
+    [1350, 230, 20.3],
+    [800, 110, 21.2],
+    [450, 90, 22.4],
+    [1150, 140, 23.5],
+    [650, 200, 24.6],
+    [1450, 100, 25.8],
+    [200, 110, 26.8]
   ];
 
   const portraitBursts = [
-    [350, -140, 15.5],
-    [840, -120, 16.3],
-    [600, -210, 17.2],
-    [430, -25, 18.4],
-    [770, -10, 19.5],
-    [600, -90, 20.6],
-    [330, 20, 21.8],
-    [860, -210, 22.8]
+    [350, -140, 19.5],
+    [840, -120, 20.3],
+    [600, -210, 21.2],
+    [430, -25, 22.4],
+    [770, -10, 23.5],
+    [600, -90, 24.6],
+    [330, 20, 25.8],
+    [860, -210, 26.8]
   ];
 
   const palette = ["#ffd166", "#ff7b9c", "#7ee8fa", "#c9a0ff"];
@@ -261,14 +260,12 @@
   const applyLayout = () => {
     isPortrait = window.innerHeight > window.innerWidth;
     if (isPortrait) {
-      // Centered cleanly on the couple (x=600) for tall 9:16 screens
       svg.setAttribute("viewBox", "240 -290 720 1280");
       lampLeft.setAttribute("x", "305");
       lampLeft.setAttribute("y", "395");
       lampRight.setAttribute("x", "905");
       lampRight.setAttribute("y", "275");
 
-      // Stack chat bubbles above the couple so neither clips on 9:16
       b1.setAttribute("transform", "translate(85 -150) scale(0.95)");
       b2.setAttribute("transform", "translate(-105 -45) scale(0.95)");
 
@@ -315,33 +312,39 @@
   window.addEventListener("resize", applyLayout);
 
   const renderFrame = (t) => {
-    // Chat bubbles: 2.2s boy speaks, 7.6s girl replies, exit at 14.5s
+    // 0-1.5s: lily & tulip opening image fades in. 3.0-4.5s: dissolves into garden scene
+    introCoverImg.style.opacity = String(clamp(t / 1.5));
+    const coverOpacity = 1 - clamp((t - 3.0) / 1.5);
+    introCover.style.opacity = String(coverOpacity);
+    introCover.style.visibility = coverOpacity <= 0 ? "hidden" : "visible";
+
+    // 5.5s: boy speaks. 11.2s: girl replies. Both bubbles leave at 18s
     [
-      [b1, t1, 2.2, "I think I like you"],
-      [b2, t2, 7.6, "I like you too"]
+      [b1, t1, 5.5, "I think I like you"],
+      [b2, t2, 11.2, "I like you too"]
     ].forEach(([group, textEl, start, msg]) => {
-      const opacity = clamp((t - start) * 3) * (1 - clamp(t - 14.5));
+      const opacity = clamp((t - start) * 3) * (1 - clamp(t - 18));
       group.setAttribute("opacity", opacity);
       textEl.textContent =
-        t < start + 1.4
+        t < start + 1.5
           ? ".".repeat(1 + (Math.floor(t * 3) % 3))
-          : msg.slice(0, Math.floor((t - start - 1.4) * 12));
+          : msg.slice(0, Math.floor((t - start - 1.5) * 12));
     });
 
-    // Couple leans closer at 14.5s and heart lifts
-    const lean = clamp((t - 14.5) / 2);
+    // 18s: couple leans closer and heart appears
+    const lean = clamp((t - 18) / 2);
     boy.setAttribute("transform", `rotate(${lean * 5} 545 375)`);
     girl.setAttribute("transform", `rotate(${-lean * 5} 655 375)`);
     heart.setAttribute("opacity", lean);
     heart.setAttribute("y", 190 - lean * 32 + Math.sin(t * 3) * 6);
 
-    // Gentle flower sway
+    // Flowers sway gently
     flowers.forEach((f) => {
       const angle = Math.sin(t * 1.4 + f.x / 90) * 3.5;
       f.g.setAttribute("transform", `translate(${f.x} ${f.y}) rotate(${angle}) scale(${f.s})`);
     });
 
-    // Fireworks loop
+    // Fireworks repeat every 3.5s
     bursts.forEach((b) => {
       const p = t < b.start ? 0 : ((t - b.start) % 3.5) / 1.5;
       const r = (isPortrait ? 95 : 130) * Math.sqrt(p);
@@ -357,8 +360,8 @@
       });
     });
 
-    // Final title card appears at 17.5s
-    titleGroup.setAttribute("opacity", clamp((t - 17.5) / 2));
+    // 21.5s: Happy New Year 2027 title fades in
+    titleGroup.setAttribute("opacity", clamp((t - 21.5) / 2));
     introProgressBar.style.width = `${clamp(t / DURATION) * 100}%`;
   };
 
@@ -393,28 +396,23 @@
       rafId = requestAnimationFrame(tick);
     } else {
       rafId = null;
-      skipIntroBtn.textContent = "Enter page";
-      closeIntro();
+      introFinished = true;
+      introPauseBtn.hidden = true;
+      introReplayBtn.hidden = false;
+      window.dispatchEvent(new Event("introfinished"));
     }
   };
 
-  const beginGarden = ({ withMusic = true } = {}) => {
-    if (withMusic) {
-      startMusic();
-    }
-
-    if (reducedMotion.matches) {
-      closeIntro();
-      return;
-    }
-
+  const startGardenAnimation = () => {
     elapsed = 0;
     paused = false;
     introFinished = false;
+    introPauseBtn.hidden = false;
     introPauseBtn.setAttribute("aria-pressed", "false");
-    introPauseBtn.textContent = "Pause scene";
-    introCover.classList.add("is-fading");
+    introPauseBtn.textContent = "Pause";
+    introReplayBtn.hidden = true;
     introHud.hidden = false;
+    introProgressBar.style.width = "0%";
     renderFrame(0);
     stopRaf();
     rafId = requestAnimationFrame(tick);
@@ -424,26 +422,30 @@
     introOverlay.removeAttribute("aria-hidden");
     introOverlay.classList.remove("is-hidden");
     document.body.classList.add("intro-active");
-    introCover.classList.remove("is-fading");
-    introHud.hidden = true;
-    introProgressBar.style.width = "0%";
-    elapsed = 0;
-    paused = false;
-    renderFrame(0);
-    openGardenBtn.focus();
+    startGardenAnimation();
+    if (audio.paused) {
+      startMusic();
+    }
   };
 
-  // Start locked behind intro overlay on initial visit
+  // Start the opening garden animation immediately on load
   document.body.classList.add("intro-active");
+  startGardenAnimation();
+  startMusic();
 
-  openGardenBtn.addEventListener("click", () => beginGarden({ withMusic: true }));
-  coverSkipBtn.addEventListener("click", () => closeIntro());
+  // If browser blocked autoplay, first tap on the intro stage starts Movie Star.mp3
+  introOverlay.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    if (audio.paused) startMusic();
+  });
+
   skipIntroBtn.addEventListener("click", () => closeIntro());
+  introReplayBtn.addEventListener("click", replayGarden);
 
   introPauseBtn.addEventListener("click", () => {
     paused = !paused;
     introPauseBtn.setAttribute("aria-pressed", String(paused));
-    introPauseBtn.textContent = paused ? "Resume scene" : "Pause scene";
+    introPauseBtn.textContent = paused ? "Resume" : "Pause";
     if (!paused && !introFinished) {
       lastStamp = null;
       rafId = requestAnimationFrame(tick);

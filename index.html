@@ -22,9 +22,10 @@
   <!-- Opening Garden Sequence: full-viewport 9:16 friendly intro stage -->
   <section id="intro-overlay" class="intro-overlay" aria-label="Opening garden animation">
     <div id="intro-stage" class="intro-stage">
-      <!-- Cover photo with entry button (satisfies mobile audio autoplay gesture & R-40 hero img) -->
-      <div id="intro-cover" class="intro-cover">
+      <!-- Opening lily & tulip dissolve layer (mirrors #opening in opening_garden.html) -->
+      <div id="intro-cover" class="intro-cover" aria-hidden="true">
         <img
+          id="intro-cover-img"
           src="assets/opening-flowers.jpg"
           width="1344"
           height="756"
@@ -33,19 +34,6 @@
           fetchpriority="high"
         >
         <div class="intro-cover-scrim" aria-hidden="true"></div>
-        <div class="intro-cover-content">
-          <p class="intro-cover-kicker">New Year 2027</p>
-          <p class="intro-cover-title">Tulip &amp; Lily</p>
-          <div class="intro-cover-actions">
-            <button type="button" id="open-garden-btn" class="btn-primary">
-              Open our garden
-            </button>
-            <button type="button" id="cover-skip-btn" class="btn-ghost-light">
-              Go straight to page
-            </button>
-          </div>
-          <p class="intro-cover-hint">Plays soundtrack on tap</p>
-        </div>
       </div>
 
       <!-- Adapted responsive SVG from opening_garden.html -->
@@ -153,12 +141,13 @@
       </svg>
 
       <!-- Intro stage controls -->
-      <div id="intro-hud" class="intro-hud" hidden>
-        <button type="button" id="intro-audio-btn" class="hud-btn" aria-pressed="false" aria-label="Pause soundtrack">
-          <span class="hud-btn-label" id="intro-audio-label">Pause music</span>
+      <div id="intro-hud" class="intro-hud">
+        <button type="button" id="intro-audio-btn" class="hud-btn" aria-pressed="false" aria-label="Play soundtrack">
+          <span class="hud-btn-label" id="intro-audio-label">Play music</span>
         </button>
         <div class="intro-hud-right">
-          <button type="button" id="intro-pause-btn" class="hud-btn" aria-pressed="false">Pause scene</button>
+          <button type="button" id="intro-pause-btn" class="hud-btn" aria-pressed="false">Pause</button>
+          <button type="button" id="intro-replay-btn" class="hud-btn" hidden>Replay</button>
           <button type="button" id="skip-intro-btn" class="hud-btn hud-btn-accent">Enter page</button>
         </div>
       </div>
