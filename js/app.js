@@ -15,7 +15,7 @@
   const clamp = (v) => Math.max(0, Math.min(1, v));
 
   /* =========================================================
-     1. Continuous Background Soundtrack (Movie Star.mp3)
+     1. Continuous Background Soundtrack (Coming Up Roses.mp3)
      No pause/stop/mute UI exposed anywhere on the site.
      ========================================================= */
 
