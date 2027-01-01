@@ -20,7 +20,7 @@
     }
   };
 
-  // Start immediately on load, and retry as soon as media buffers / window loads
+  // Start immediately on load, and retry as soon as media buffers / window loads / pageshow
   startMusic();
   audio.addEventListener("canplay", () => {
     if (audio.paused) startMusic();
@@ -28,12 +28,15 @@
   window.addEventListener("load", () => {
     if (audio.paused) startMusic();
   }, { once: true });
+  window.addEventListener("pageshow", () => {
+    if (audio.paused) startMusic();
+  });
 
-  // First gesture fallback
+  // First gesture fallback on mobile & desktop
   const unlockAudio = () => {
     if (audio.paused) startMusic();
   };
-  ["pointerdown", "touchstart", "keydown", "scroll"].forEach((evt) => {
+  ["pointerdown", "touchstart", "touchend", "click", "keydown", "scroll"].forEach((evt) => {
     window.addEventListener(evt, unlockAudio, { once: true, passive: true });
   });
 
@@ -114,9 +117,11 @@
       style.textContent = "#replay{display:none!important}";
       doc.head.appendChild(style);
       // Forward first interaction inside the iframe to unlock audio in the parent page
-      doc.addEventListener("pointerdown", () => {
-        if (audio.paused) startMusic();
-      }, { once: true, passive: true });
+      ["pointerdown", "touchstart", "touchend", "click"].forEach((evt) => {
+        doc.addEventListener(evt, () => {
+          if (audio.paused) startMusic();
+        }, { once: true, passive: true });
+      });
       introFrame.contentWindow.addEventListener("introfinished", () => {
         closeIntro();
       }, { once: true });
